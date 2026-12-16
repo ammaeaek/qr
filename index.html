@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>QR-Code Generator – privat & offline</title>
+<meta name="description" content="Privater QR-Code Generator: läuft komplett im Browser, offline-fähig, kein Tracking.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="QR-Gen">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>QR-Code Generator</h1>
+<p class="sub">🔒 Alles läuft lokal in deinem Browser. Keine Uploads, kein Tracking, keine Cookies, keine Speicherung.</p>
+
+<div class="card">
+<div class="tabs" id="tabs" role="group" aria-label="Typ"></div>
+<div id="fields"></div>
+</div>
+
+<div class="card">
+<div class="prev"><canvas id="cv" width="300" height="300"></canvas></div>
+<div class="msg" id="msg"></div>
+<div class="btns">
+<button id="bshare">Teilen / In Fotos sichern</button><button id="bpng">PNG laden</button><button id="bsvg">SVG laden</button><button id="bcopy">Kopieren</button>
+</div>
+</div>
+
+<details class="card" open>
+<summary>Design &amp; Optionen</summary>
+<div class="row">
+<div><label for="fg">Vordergrund</label><input type="color" id="fg" value="#000000"></div>
+<div><label for="bg">Hintergrund</label><input type="color" id="bg" value="#ffffff"></div>
+</div>
+<div class="row">
+<div><label for="ec">Fehlerkorrektur</label><select id="ec"><option value="L">L (7 %)</option><option value="M" selected>M (15 %)</option><option value="Q">Q (25 %)</option><option value="H">H (30 %)</option></select></div>
+<div><label for="sz">Größe (Export)</label><select id="sz"><option>256</option><option selected>512</option><option>1024</option><option>2048</option></select></div>
+</div>
+<label for="mg">Ruhezone: <span id="mgv">4</span> Module</label>
+<input type="range" id="mg" min="0" max="10" value="4">
+<label for="st">Modulform</label>
+<select id="st"><option value="sq">Quadratisch</option><option value="dot">Punkte</option></select>
+<label for="logo">Logo in der Mitte (optional, bleibt lokal)</label>
+<input type="file" id="logo" accept="image/*">
+<button class="sec" id="rlogo" hidden>Logo entfernen</button>
+</details>
+
+<p class="priv">Alle Ressourcen werden lokal ausgeliefert, deine Eingaben werden nie übertragen. Nach dem ersten Laden funktioniert die App offline.</p>
+</main>
+
+<script src="vendor/qrcode.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
