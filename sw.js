@@ -1,9 +1,8 @@
 // Cache-first Service Worker. Bei Änderungen an Dateien VERSION erhöhen.
-const VERSION = 'qr-v1';
+const VERSION = 'qr-v3';
 const FILES = [
-  './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
-  'vendor/qrcode.min.js', 'icons/icon.svg', 'icons/icon-192.png',
-  'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
+  './', 'index.html', 'style.css', 'app.js', 'qr.js', 'manifest.webmanifest',
+  'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
 ];
 
 self.addEventListener('install', e => {

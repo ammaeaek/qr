@@ -13,7 +13,6 @@ sms:{l:'SMS',f:[['n','Telefonnummer','tel'],['m','Nachricht','area']],b:v=>v.n?`
 geo:{l:'Standort',f:[['lat','Breitengrad (z. B. 52.5200)'],['lng','Längengrad (z. B. 13.4050)']],b:v=>(v.lat&&v.lng)?`geo:${v.lat.replace(',','.')},${v.lng.replace(',','.')}`:''}
 };
 let cur='text',vals={},logo=null;
-qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
 
 function tabs(){
  $('tabs').innerHTML='';
