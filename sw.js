@@ -1,5 +1,5 @@
 // Cache-first Service Worker. Bei Änderungen an Dateien VERSION erhöhen.
-const VERSION = 'qr-v3';
+const VERSION = 'qr-v4';
 const FILES = [
   './', 'index.html', 'style.css', 'app.js', 'qr.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'

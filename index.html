@@ -35,19 +35,44 @@
 </div>
 
 <details class="card" open>
-<summary>Design &amp; Optionen</summary>
+<summary>Farben</summary>
 <div class="row">
 <div><label for="fg">Vordergrund</label><input type="color" id="fg" value="#000000"></div>
 <div><label for="bg">Hintergrund</label><input type="color" id="bg" value="#ffffff"></div>
 </div>
+<label class="chk"><input type="checkbox" id="tr"> Transparenter Hintergrund</label>
+<div class="row">
+<label class="chk"><input type="checkbox" id="gr"> Farbverlauf zu</label>
+<input type="color" id="fg2" value="#0f766e">
+</div>
+<div class="row">
+<label class="chk"><input type="checkbox" id="eys" checked> Augen wie Vordergrund</label>
+<input type="color" id="eyc" value="#0f766e">
+</div>
+</details>
+
+<details class="card" open>
+<summary>Form</summary>
+<label for="st">Modulform</label>
+<select id="st"><option value="sq">Quadratisch</option><option value="round">Abgerundet</option><option value="liquid">Fließend</option><option value="dots">Punkte</option></select>
+<label for="rd">Rundung: <span id="rdv">50</span> %</label>
+<input type="range" id="rd" min="0" max="100" value="50">
+<label for="ms">Modulgröße: <span id="msv">100</span> %</label>
+<input type="range" id="ms" min="60" max="100" value="100">
+<label for="ey">Form der Augen (Eckmarkierungen)</label>
+<select id="ey"><option value="sq">Quadratisch</option><option value="soft">Leicht abgerundet</option><option value="round">Abgerundet</option><option value="circle">Rund</option></select>
+<label for="br">Ecken des Hintergrunds: <span id="brv">0</span> %</label>
+<input type="range" id="br" min="0" max="50" value="0">
+<label for="mg">Ruhezone: <span id="mgv">4</span> Module</label>
+<input type="range" id="mg" min="0" max="10" value="4">
+</details>
+
+<details class="card" open>
+<summary>Export &amp; Logo</summary>
 <div class="row">
 <div><label for="ec">Fehlerkorrektur</label><select id="ec"><option value="L">L (7 %)</option><option value="M" selected>M (15 %)</option><option value="Q">Q (25 %)</option><option value="H">H (30 %)</option></select></div>
 <div><label for="sz">Größe (Export)</label><select id="sz"><option>256</option><option selected>512</option><option>1024</option><option>2048</option></select></div>
 </div>
-<label for="mg">Ruhezone: <span id="mgv">4</span> Module</label>
-<input type="range" id="mg" min="0" max="10" value="4">
-<label for="st">Modulform</label>
-<select id="st"><option value="sq">Quadratisch</option><option value="dot">Punkte</option></select>
 <label for="logo">Logo in der Mitte (optional, bleibt lokal)</label>
 <input type="file" id="logo" accept="image/*">
 <button class="sec" id="rlogo" hidden>Logo entfernen</button>

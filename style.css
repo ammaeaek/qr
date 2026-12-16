@@ -23,3 +23,6 @@ canvas{max-width:100%;height:auto;image-rendering:pixelated}
 .msg{font-size:.85rem;margin-top:8px;min-height:1.2em;color:var(--mu)}.warn{color:var(--warn)}
 details summary{cursor:pointer;font-weight:600}
 .priv{font-size:.8rem;color:var(--mu)}
+label.chk{display:flex;gap:8px;align-items:center;color:var(--tx);margin:12px 0 0;font-size:.95rem}
+input[type=range]{padding:0}
+details>summary{margin-bottom:2px}

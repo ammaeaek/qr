@@ -41,15 +41,42 @@ function make(){
  const ec=logo?'H':$('ec').value;
  const q=qrcode(0,ec);q.addData(data);q.make();return q;
 }
-function render(cv,size){
- const m=+$('mg').value,tot=n+2*m,s=size/tot,fg=$('fg').value,bg=$('bg').value,dot=$('st').value==='dot';
- cv.width=cv.height=size;const c=cv.getContext('2d');
- c.fillStyle=bg;c.fillRect(0,0,size,size);c.fillStyle=fg;
- for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k)){
-  const x=(k+m)*s,y=(r+m)*s;
-  if(dot){c.beginPath();c.arc(x+s/2,y+s/2,s*.46,0,7);c.fill()}
-  else c.fillRect(Math.floor(x),Math.floor(y),Math.ceil(s)+(s<1?0:0),Math.ceil(s));
+const f3=v=>+v.toFixed(3);
+function rr(x,y,w,h,r){
+ x=f3(x);y=f3(y);w=f3(w);h=f3(h);
+ const [a,b,c,d]=r.map(v=>f3(Math.min(v,w/2,h/2)));
+ return `M${f3(x+a)} ${y}H${f3(x+w-b)}`+(b?`A${b} ${b} 0 0 1 ${f3(x+w)} ${f3(y+b)}`:'')+`V${f3(y+h-c)}`+(c?`A${c} ${c} 0 0 1 ${f3(x+w-c)} ${f3(y+h)}`:'')+`H${f3(x+d)}`+(d?`A${d} ${d} 0 0 1 ${x} ${f3(y+h-d)}`:'')+`V${f3(y+a)}`+(a?`A${a} ${a} 0 0 1 ${f3(x+a)} ${y}`:'')+'Z';
+}
+function geom(){
+ const m=+$('mg').value,tot=n+2*m,sh=$('st').value,R=+$('rd').value/100*.5,gap=+$('ms').value/100;
+ const dark=(r,c)=>r>=0&&c>=0&&r<n&&c<n&&qr.isDark(r,c);
+ const inEye=(r,c)=>(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7);
+ let mods='';
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+  if(!dark(r,c)||inEye(r,c))continue;
+  let sz=sh==='liquid'?1.02:(sh==='sq'&&gap>=1?1.02:gap),rad;
+  if(sh==='sq')rad=[0,0,0,0];
+  else if(sh==='round')rad=[R,R,R,R];
+  else if(sh==='dots')rad=[sz/2,sz/2,sz/2,sz/2];
+  else{const u=dark(r-1,c),d=dark(r+1,c),l=dark(r,c-1),ri=dark(r,c+1);rad=[!u&&!l?R:0,!u&&!ri?R:0,!d&&!ri?R:0,!d&&!l?R:0]}
+  mods+=rr(c+m+(1-sz)/2,r+m+(1-sz)/2,sz,sz,rad);
  }
+ const E={sq:[0,0,0],soft:[1,.3,.5],round:[2,1.2,1],circle:[3.5,2.5,1.5]}[$('ey').value],ro=E[0],ri=E[1],rp=E[2];
+ let eyes='';
+ [[0,0],[0,n-7],[n-7,0]].forEach(([r,c])=>{const x=c+m,y=r+m;
+  eyes+=rr(x,y,7,7,[ro,ro,ro,ro])+rr(x+1,y+1,5,5,[ri,ri,ri,ri])+rr(x+2,y+2,3,3,[rp,rp,rp,rp])});
+ const br=+$('br').value/100*tot;
+ return{tot,mods,eyes,bgp:rr(0,0,tot,tot,[br,br,br,br])};
+}
+function render(cv,size){
+ const G=geom(),fg=$('fg').value,bg=$('bg').value,tr=$('tr').checked;
+ cv.width=cv.height=size;const c=cv.getContext('2d');c.clearRect(0,0,size,size);
+ c.save();c.scale(size/G.tot,size/G.tot);
+ if(!tr){c.fillStyle=bg;c.fill(new Path2D(G.bgp))}
+ let st=fg;if($('gr').checked){st=c.createLinearGradient(0,0,G.tot,G.tot);st.addColorStop(0,fg);st.addColorStop(1,$('fg2').value)}
+ c.fillStyle=st;c.fill(new Path2D(G.mods));
+ c.fillStyle=$('eys').checked?st:$('eyc').value;c.fill(new Path2D(G.eyes),'evenodd');
+ c.restore();
  if(logo){const L=size*.22,x=(size-L)/2;c.fillStyle=bg;c.fillRect(x-L*.08,x-L*.08,L*1.16,L*1.16);
   const a=logo.width/logo.height,w=a>=1?L:L*a,h=a>=1?L/a:L;c.drawImage(logo,(size-w)/2,(size-h)/2,w,h)}
 }
@@ -59,11 +86,13 @@ function draw(){
  const cv=$('cv');
  if(!qr){cv.getContext('2d').clearRect(0,0,cv.width,cv.height);cv.width=cv.height=300;msg.textContent='Gib Inhalte ein, um den Code zu erzeugen.';return}
  n=qr.getModuleCount();render(cv,300);
- const lf=lum($('fg').value),lb=lum($('bg').value),ratio=(Math.max(lf,lb)+.05)/(Math.min(lf,lb)+.05);
+ const lf=lum($('fg').value),lb=($('tr').checked?1:lum($('bg').value)),ratio=(Math.max(lf,lb)+.05)/(Math.min(lf,lb)+.05);
  let t=`Version ${qr.typeNumber?qr.typeNumber:''} · ${n}×${n} Module`;
+ const strong=['round','circle'].includes($('ey').value)||$('st').value==='dots'&&+$('ms').value<80;
  if(lf>lb){t='⚠ Invertierte Farben werden von manchen Scannern nicht gelesen.';msg.classList.add('warn')}
  else if(ratio<3){t='⚠ Kontrast zu gering – Code evtl. nicht scanbar.';msg.classList.add('warn')}
  else if(logo)t+=' · Fehlerkorrektur H durch Logo';
+ if(strong&&!msg.classList.contains('warn')){t='⚠ Stark gerundete Augen / kleine Punkte: bitte vor dem Drucken mit dem iPhone testen.';msg.classList.add('warn')}
  msg.textContent=t;
 }
 function dl(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();}
@@ -75,18 +104,19 @@ $('bshare').onclick=async()=>{if(!ready())return;const c=document.createElement(
  const b=await new Promise(r=>c.toBlob(r)),f=new File([b],'qrcode.png',{type:'image/png'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else $('msg').textContent='Teilen wird hier nicht unterstützt – nutze „PNG laden“.'}catch(e){if(e.name!=='AbortError')$('msg').textContent='Teilen fehlgeschlagen.'}};
 $('bsvg').onclick=()=>{if(!ready())return;
- const m=+$('mg').value,tot=n+2*m,fg=$('fg').value,bg=$('bg').value,dot=$('st').value==='dot';let p='';
- for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k)){const x=k+m,y=r+m;p+=dot?`<circle cx="${x+.5}" cy="${y+.5}" r=".46"/>`:`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`}
+ const G=geom(),fg=$('fg').value,bg=$('bg').value,tr=$('tr').checked,gr=$('gr').checked,T=G.tot,sz=$('sz').value;
+ const fill=gr?'url(#g)':fg,efill=$('eys').checked?fill:$('eyc').value;
  let lg='';
  if(logo){const c=document.createElement('canvas');c.width=c.height=256;const a=logo.width/logo.height,w=a>=1?256:256*a,h=a>=1?256/a:256;c.getContext('2d').drawImage(logo,(256-w)/2,(256-h)/2,w,h);
-  const L=tot*.22,x=(tot-L)/2;lg=`<rect x="${x-L*.08}" y="${x-L*.08}" width="${L*1.16}" height="${L*1.16}" fill="${bg}"/><image x="${x}" y="${x}" width="${L}" height="${L}" href="${c.toDataURL()}"/>`}
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${tot} ${tot}" width="${$('sz').value}" height="${$('sz').value}"><rect width="${tot}" height="${tot}" fill="${bg}"/><g fill="${fg}">${p}</g>${lg}</svg>`;
+  const L=T*.22,x=(T-L)/2;lg=`<rect x="${f3(x-L*.08)}" y="${f3(x-L*.08)}" width="${f3(L*1.16)}" height="${f3(L*1.16)}" fill="${bg}"/><image x="${f3(x)}" y="${f3(x)}" width="${f3(L)}" height="${f3(L)}" href="${c.toDataURL()}"/>`}
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${T} ${T}" width="${sz}" height="${sz}">`+
+  (gr?`<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${T}" y2="${T}"><stop offset="0" stop-color="${fg}"/><stop offset="1" stop-color="${$('fg2').value}"/></linearGradient></defs>`:'')+
+  (tr?'':`<path d="${G.bgp}" fill="${bg}"/>`)+`<path d="${G.mods}" fill="${fill}"/><path d="${G.eyes}" fill="${efill}" fill-rule="evenodd"/>${lg}</svg>`;
  const u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));dl(u,'qrcode.svg');setTimeout(()=>URL.revokeObjectURL(u),2000)};
 $('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();const u=URL.createObjectURL(f);
  im.onload=()=>{logo=im;$('rlogo').hidden=false;draw();URL.revokeObjectURL(u)};im.src=u};
 $('rlogo').onclick=()=>{logo=null;$('logo').value='';$('rlogo').hidden=true;draw()};
-['fg','bg','ec','st'].forEach(i=>$(i).oninput=draw);
-$('mg').oninput=()=>{$('mgv').textContent=$('mg').value;draw()};
+['fg','bg','ec','st','rd','ms','ey','br','tr','gr','fg2','eyc','eys','mg'].forEach(i=>{const e=$(i);const h=()=>{const s=$(i+'v');if(s)s.textContent=e.value;draw()};e.addEventListener('input',h);e.addEventListener('change',h)});
 tabs();form();draw();
 
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
